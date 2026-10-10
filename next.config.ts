@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // EPK statique (public/epk/index.html) servi à l'adresse /epk
+  async rewrites() {
+    return [{ source: "/epk", destination: "/epk/index.html" }];
+  },
+
   // Configuration optimisée pour Vercel
   // Note: Les configurations o2switch (distDir: "build", workerThreads: false, cpus: 1)
   // ont été retirées car Vercel gère automatiquement le build et n'a pas ces limitations
