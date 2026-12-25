@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAdmin";
 
 // GET - Récupérer tous les albums
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const albums = await prisma.product.findMany({
       orderBy: { id: "desc" },
@@ -12,13 +15,15 @@ export async function GET() {
     console.error("Erreur GET albums:", error);
     return NextResponse.json(
       { error: "Erreur lors de la récupération" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 // POST - Créer un nouvel album
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const body = await request.json();
     const { slug, title, description, priceCents, coverUrl } = body;
@@ -27,7 +32,7 @@ export async function POST(request: NextRequest) {
     if (!slug || !title || !priceCents) {
       return NextResponse.json(
         { error: "Slug, titre et prix sont requis" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -39,7 +44,7 @@ export async function POST(request: NextRequest) {
     if (existing) {
       return NextResponse.json(
         { error: "Ce slug existe déjà" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -58,7 +63,7 @@ export async function POST(request: NextRequest) {
     console.error("Erreur POST album:", error);
     return NextResponse.json(
       { error: "Erreur lors de la création" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

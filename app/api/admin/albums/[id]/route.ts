@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAdmin";
 
 // PUT - Modifier un album
 export async function PUT(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { id } = await params;
     const body = await request.json();
@@ -15,7 +18,7 @@ export async function PUT(
     if (!slug || !title || !priceCents) {
       return NextResponse.json(
         { error: "Slug, titre et prix sont requis" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -30,7 +33,7 @@ export async function PUT(
     if (existing) {
       return NextResponse.json(
         { error: "Ce slug existe déjà" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -50,7 +53,7 @@ export async function PUT(
     console.error("Erreur PUT album:", error);
     return NextResponse.json(
       { error: "Erreur lors de la modification" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -58,8 +61,10 @@ export async function PUT(
 // DELETE - Supprimer un album
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { id } = await params;
 
@@ -71,7 +76,7 @@ export async function DELETE(
     if (orderItems.length > 0) {
       return NextResponse.json(
         { error: "Impossible de supprimer : des commandes sont associées" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -84,8 +89,7 @@ export async function DELETE(
     console.error("Erreur DELETE album:", error);
     return NextResponse.json(
       { error: "Erreur lors de la suppression" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
-

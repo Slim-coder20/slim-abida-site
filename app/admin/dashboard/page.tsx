@@ -1,14 +1,14 @@
 /**
  * Page Admin - Tableau de bord (Dashboard)
- * 
+ *
  * Cette page sert de point d'entrée principal pour le CMS admin.
  * Elle affiche un menu avec des cartes pour accéder aux différentes sections :
  * - Albums : Gestion de la discographie
  * - Vidéos : Gestion des vidéos
  * - Concerts : Gestion des événements
- * 
+ *
  * Route : /admin/dashboard
- * 
+ *
  * Fonctionnalités :
  * - Authentification requise (vérifiée via sessionStorage)
  * - Navigation vers les différentes sections du CMS
@@ -25,18 +25,18 @@ import styles from "../admin.module.css";
 
 /**
  * Composant principal du tableau de bord admin
- * 
+ *
  * Gère l'état de l'application :
  * - isAuthenticated : État d'authentification de l'utilisateur
- * 
+ *
  * Affiche un loader pendant la vérification de l'authentification,
  * puis affiche le dashboard avec les cartes de navigation.
  */
 export default function AdminDashboard() {
   const router = useRouter();
-  
+
   // ===== ÉTAT DE L'APPLICATION =====
-  
+
   /**
    * État d'authentification de l'utilisateur
    * false par défaut, devient true après vérification
@@ -45,10 +45,10 @@ export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   // ===== EFFET AU MONTAGE DU COMPOSANT =====
-  
+
   /**
    * useEffect : Vérifie l'authentification au montage
-   * 
+   *
    * S'exécute une seule fois au chargement de la page :
    * 1. Vérifie si l'utilisateur est authentifié (sessionStorage)
    * 2. Si non authentifié → redirige vers /admin (page de login)
@@ -69,24 +69,24 @@ export default function AdminDashboard() {
   }, [router]);
 
   // ===== FONCTIONS DE GESTION =====
-  
+
   /**
    * Gère la déconnexion de l'utilisateur
-   * 
+   *
    * 1. Supprime le token d'authentification de sessionStorage
    * 2. Redirige vers la page de login
-   * 
+   *
    * Appelée lors du clic sur le bouton "Déconnexion"
    */
-  const handleLogout = () => {
-    // Supprime le token d'authentification
+
+  // cette fonction va permettre d'effacer le cookie avant de rediriger vers la page de login
+  const handleLogout = async () => {
+    await fetch("/api/admin/login", { method: "DELETE" });
     sessionStorage.removeItem("admin_authenticated");
-    // Redirige vers la page de login
     router.push("/admin");
   };
-
   // ===== RENDU CONDITIONNEL =====
-  
+
   /**
    * Affiche rien (ou un loader) pendant la vérification de l'authentification
    * Évite d'afficher le dashboard avant la vérification
@@ -96,7 +96,7 @@ export default function AdminDashboard() {
   }
 
   // ===== RENDU PRINCIPAL =====
-  
+
   return (
     <div className={styles.dashboardContainer}>
       {/* En-tête du dashboard avec titre et bouton de déconnexion */}
