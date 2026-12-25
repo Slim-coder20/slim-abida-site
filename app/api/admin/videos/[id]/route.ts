@@ -14,6 +14,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAdmin";
 
 /**
  * PUT - Modifier une vidéo existante
@@ -28,8 +29,10 @@ import { prisma } from "@/lib/prisma";
  */
 export async function PUT(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     // Récupère l'ID de la vidéo depuis les paramètres de l'URL
     // Exemple : si l'URL est /api/admin/videos/5, alors id = "5"
@@ -54,7 +57,7 @@ export async function PUT(
     if (!title || !videoUrl || !videoType) {
       return NextResponse.json(
         { error: "Titre, URL vidéo et type vidéo sont requis" },
-        { status: 400 } // 400 = Bad Request (données invalides)
+        { status: 400 }, // 400 = Bad Request (données invalides)
       );
     }
 
@@ -86,7 +89,7 @@ export async function PUT(
     // Retourne une erreur 500 (Internal Server Error)
     return NextResponse.json(
       { error: "Erreur lors de la modification" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -106,8 +109,10 @@ export async function PUT(
  */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     // Récupère l'ID de la vidéo depuis les paramètres de l'URL
     const { id } = await params;
@@ -129,7 +134,7 @@ export async function DELETE(
     // Retourne une erreur 500 (Internal Server Error)
     return NextResponse.json(
       { error: "Erreur lors de la suppression" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

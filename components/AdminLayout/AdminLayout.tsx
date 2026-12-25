@@ -25,7 +25,8 @@ export default function AdminLayout({
     setIsAuthenticated(true);
   }, [router]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await fetch("/api/admin/login", { method: "DELETE" });
     sessionStorage.removeItem("admin_authenticated");
     router.push("/admin");
   };

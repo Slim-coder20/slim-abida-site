@@ -10,6 +10,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAdmin";
 
 /**
  * GET - Récupérer tous les concerts
@@ -21,6 +22,8 @@ import { prisma } from "@/lib/prisma";
  * @returns {Promise<NextResponse>} Liste JSON de tous les concerts
  */
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     // Utilise Prisma pour récupérer tous les concerts depuis la base de données
     // orderBy: { date: "desc" } = tri par date décroissante (plus récent en premier)
@@ -38,7 +41,7 @@ export async function GET() {
     // Retourne une erreur 500 (Internal Server Error) avec un message d'erreur
     return NextResponse.json(
       { error: "Erreur lors de la récupération" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -53,6 +56,8 @@ export async function GET() {
  * @returns {Promise<NextResponse>} Le concert créé ou un message d'erreur
  */
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     // Récupère le corps de la requête (les données JSON envoyées par le frontend)
     const body = await request.json();
@@ -76,7 +81,7 @@ export async function POST(request: NextRequest) {
     if (!title || !date || !location) {
       return NextResponse.json(
         { error: "Titre, date et lieu sont requis" },
-        { status: 400 } // 400 = Bad Request (données invalides)
+        { status: 400 }, // 400 = Bad Request (données invalides)
       );
     }
 
@@ -118,7 +123,7 @@ export async function POST(request: NextRequest) {
     // Retourne une erreur 500 (Internal Server Error)
     return NextResponse.json(
       { error: "Erreur lors de la création" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
