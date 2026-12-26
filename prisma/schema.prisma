@@ -100,3 +100,12 @@ model Video {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
+
+model DocumentChunk {
+  id        Int      @id @default(autoincrement())
+  source    String
+  lang      String
+  content   String
+  embedding Unsupported("vector(1024)")?
+  createdAt DateTime @default(now())
+}
