@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 
 // Transforme la question du visiteur en vecteur
 async function embedQuery(question: string): Promise<number[]> {
-  console.log("Longueur clé Voyage :", process.env.VOYAGE_API_KEY?.length);
+  // console.log("Longueur clé Voyage :", process.env.VOYAGE_API_KEY?.length);
   const res = await fetch("https://ai.mongodb.com/v1/embeddings", {
     method: "POST",
     headers: {
