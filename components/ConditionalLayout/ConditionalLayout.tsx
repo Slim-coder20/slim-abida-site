@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer/Footer";
+import ChatWidget from "@/components/ChatWidget/ChatWidget";
 
 export default function ConditionalLayout({
   children,
@@ -23,7 +24,7 @@ export default function ConditionalLayout({
       <Header />
       <main className="flex-1 m-0 p-0">{children}</main>
       <Footer />
+      <ChatWidget />
     </>
   );
 }
-
