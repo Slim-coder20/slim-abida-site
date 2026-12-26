@@ -2,13 +2,18 @@ import { prisma } from "@/lib/prisma";
 
 // Transforme la question du visiteur en vecteur
 async function embedQuery(question: string): Promise<number[]> {
+  console.log("Longueur clé Voyage :", process.env.VOYAGE_API_KEY?.length);
   const res = await fetch("https://ai.mongodb.com/v1/embeddings", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${process.env.VOYAGE_API_KEY}`,
     },
-    body: JSON.stringify({ model: "voyage-4", input: [question], input_type: "query" }),
+    body: JSON.stringify({
+      model: "voyage-4",
+      input: [question],
+      input_type: "query",
+    }),
   });
   if (!res.ok) throw new Error(`Voyage ${res.status} : ${await res.text()}`);
   const { data } = (await res.json()) as { data: { embedding: number[] }[] };
@@ -42,7 +47,9 @@ async function concertsContext(): Promise<string> {
         });
         // Le lien de billetterie n'est utile que pour un concert à venir
         const ticket = c.date >= now ? c.ticketUrl : null;
-        return [date, c.title, c.venue, c.location, ticket].filter(Boolean).join(" | ");
+        return [date, c.title, c.venue, c.location, ticket]
+          .filter(Boolean)
+          .join(" | ");
       })
       .join("\n") || "Aucun concert enregistré.";
 
@@ -63,6 +70,9 @@ function bookingSteps(): string {
 }
 
 export async function buildContext(question: string): Promise<string> {
-  const [chunks, concerts] = await Promise.all([searchChunks(question), concertsContext()]);
+  const [chunks, concerts] = await Promise.all([
+    searchChunks(question),
+    concertsContext(),
+  ]);
   return `<informations>\n${chunks}\n</informations>\n${concerts}\n${bookingSteps()}`;
 }
