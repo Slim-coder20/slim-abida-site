@@ -15,6 +15,7 @@ const TEXTS = {
     placeholder: "Votre question…",
     send: "Envoyer",
     error: "Une erreur est survenue. Réessayez plus tard.",
+    tooMany: "Trop de messages. Patientez quelques minutes.",
   },
   en: {
     open: "Open chat",
@@ -24,6 +25,7 @@ const TEXTS = {
     placeholder: "Your question…",
     send: "Send",
     error: "Something went wrong. Please try again later.",
+    tooMany: "Too many messages. Please wait a few minutes.",
   },
 };
 
@@ -86,6 +88,10 @@ export default function ChatWidget() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: history }),
       });
+      if (res.status === 429) {
+        updateAnswer(t.tooMany);
+        return;
+      }
       if (!res.ok || !res.body) throw new Error(`Erreur ${res.status}`);
 
       // Lit la réponse morceau par morceau (streaming)
