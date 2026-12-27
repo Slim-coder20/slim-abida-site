@@ -2,7 +2,6 @@ import { prisma } from "@/lib/prisma";
 
 // Transforme la question du visiteur en vecteur
 async function embedQuery(question: string): Promise<number[]> {
-  console.log("Longueur clé Voyage :", process.env.VOYAGE_API_KEY?.length);
   const res = await fetch("https://ai.mongodb.com/v1/embeddings", {
     method: "POST",
     headers: {
@@ -28,6 +27,18 @@ async function searchChunks(question: string): Promise<string> {
     ORDER BY "embedding" OPERATOR(extensions.<=>) ${vector}::extensions.vector
     LIMIT 5`;
   return rows.map((row) => row.content).join("\n---\n");
+}
+
+// Secours : si la recherche échoue (limite Voyage), on transmet tout l'index
+async function relevantChunks(question: string): Promise<string> {
+  try {
+    return await searchChunks(question);
+  } catch (error) {
+    console.warn("Recherche indisponible, envoi de tout l'index :", error);
+    const rows = await prisma.$queryRaw<{ content: string }[]>`
+      SELECT "content" FROM "DocumentChunk" LIMIT 40`;
+    return rows.map((row) => row.content).join("\n---\n");
+  }
 }
 
 // Les concerts à venir et passés, lus en direct dans la base
@@ -71,7 +82,7 @@ function bookingSteps(): string {
 
 export async function buildContext(question: string): Promise<string> {
   const [chunks, concerts] = await Promise.all([
-    searchChunks(question),
+    relevantChunks(question),
     concertsContext(),
   ]);
   return `<informations>\n${chunks}\n</informations>\n${concerts}\n${bookingSteps()}`;
